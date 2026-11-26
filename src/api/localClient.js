@@ -1,7 +1,26 @@
 const TOKEN_KEY = 'rs_auth_token';
-const API_BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, '') || '';
+const API_BASE_URL = (import.meta.env.VITE_API_URL?.replace(/\/$/, '') ||
+  (import.meta.env.PROD ? 'https://reservation-safari-backend-1.onrender.com' : ''));
 
-const buildApiUrl = (path) => API_BASE_URL ? `${API_BASE_URL}${path}` : path;
+const buildApiUrl = (path) => {
+  if (API_BASE_URL) {
+    return `${API_BASE_URL}${path}`;
+  }
+
+  if (import.meta.env.DEV) {
+    return path;
+  }
+
+  if (typeof window !== 'undefined') {
+    console.warn(
+      '[localClient] VITE_API_URL is not configured. Falling back to the current origin for API requests.\n' +
+      'If your backend is hosted on a separate domain, set VITE_API_URL to that URL and rebuild the frontend.'
+    );
+    return `${window.location.origin}${path}`;
+  }
+
+  throw new Error('[localClient] VITE_API_URL is not configured and API base URL cannot be resolved.');
+};
 
 export { buildApiUrl };
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
