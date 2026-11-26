@@ -3,7 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const i18n = require('./i18n');
 
-const CONFIG_PATH = path.join(__dirname, 'email-config.json');
+const CONFIG_PATH = path.join(process.env.DATA_DIR || __dirname, 'email-config.json');
 
 // ── Logo embedded as base64 ──────────────────────────────────────────────────
 const LOGO_PATH = path.join(__dirname, '..', 'public', 'rs-logo-full.png');
@@ -34,6 +34,17 @@ function loadConfig() {
 }
 function saveConfig(cfg) { fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2)); }
 
+const emailQueue = [];
+let queueProcessing = false;
+let cachedTransporter = null;
+let cachedTransportConfig = null;
+let transporterVerified = false;
+
+function configsMatch(a, b) {
+  if (!a || !b) return false;
+  return a.host === b.host && String(a.port) === String(b.port) && a.user === b.user && a.pass === b.pass && a.sender_name === b.sender_name;
+}
+
 function createTransporter(cfg) {
   return nodemailer.createTransport({
     host: cfg.host, port: Number(cfg.port) || 587,
@@ -43,24 +54,57 @@ function createTransporter(cfg) {
   });
 }
 
+function getTransporter(cfg) {
+  if (!cachedTransporter || !configsMatch(cachedTransportConfig, cfg)) {
+    cachedTransporter = createTransporter(cfg);
+    cachedTransportConfig = { host: cfg.host, port: String(cfg.port || 587), user: cfg.user, pass: cfg.pass, sender_name: cfg.sender_name };
+    transporterVerified = false;
+  }
+  return cachedTransporter;
+}
+
+async function processEmailQueue() {
+  queueProcessing = true;
+  while (emailQueue.length > 0) {
+    const { cfg, to, subject, html, resolve, reject } = emailQueue.shift();
+    const transporter = getTransporter(cfg);
+    try {
+      if (!transporterVerified) {
+        await transporter.verify();
+        transporterVerified = true;
+      }
+    } catch (err) {
+      transporterVerified = false;
+      console.error('[emailService] SMTP verify failed:', err && err.message ? err.message : err);
+      reject(new Error('SMTP connection/auth failed: ' + (err && err.message ? err.message : 'unknown')));
+      continue;
+    }
+
+    try {
+      await transporter.sendMail({ from: `"${cfg.sender_name || 'Reservation Safari'}" <${cfg.user}>`, to, subject, html });
+      resolve();
+    } catch (err) {
+      transporterVerified = false;
+      console.error('[emailService] sendMail error:', err && err.message ? err.message : err, err && err.stack ? err.stack : '');
+      reject(err);
+    }
+  }
+  queueProcessing = false;
+}
+
 async function sendEmail({ to, subject, html, config: cfgOverride }) {
   const cfg = cfgOverride || loadConfig();
   if (!cfg || !cfg.host || !cfg.user || !cfg.pass)
     throw new Error('Email not configured. Go to Settings → Email/SMTP to set up.');
-  const t = createTransporter(cfg);
-  try {
-    // Verify SMTP connection/auth early to give clearer errors in logs
-    await t.verify();
-  } catch (err) {
-    console.error('[emailService] SMTP verify failed:', err && err.message ? err.message : err);
-    throw new Error('SMTP connection/auth failed: ' + (err && err.message ? err.message : 'unknown'));
-  }
-  try {
-    await t.sendMail({ from: `"${cfg.sender_name || 'Reservation Safari'}" <${cfg.user}>`, to, subject, html });
-  } catch (err) {
-    console.error('[emailService] sendMail error:', err && err.message ? err.message : err, err && err.stack ? err.stack : '');
-    throw err;
-  }
+
+  return new Promise((resolve, reject) => {
+    emailQueue.push({ cfg, to, subject, html, resolve, reject });
+    if (!queueProcessing) {
+      processEmailQueue().catch(err => {
+        console.error('[emailService] queue processing error:', err && err.message ? err.message : err);
+      });
+    }
+  });
 }
 
 // ── Formatting ────────────────────────────────────────────────────────────────

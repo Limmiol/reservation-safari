@@ -15,7 +15,7 @@ const https = require('https');
 const { URL } = require('url');
 const i18n  = require('./i18n');
 
-const CONFIG_PATH = path.join(__dirname, 'sms-config.json');
+const CONFIG_PATH = path.join(process.env.DATA_DIR || __dirname, 'sms-config.json');
 
 // ── Config ────────────────────────────────────────────────────────────────────
 

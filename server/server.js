@@ -16,7 +16,9 @@ const smsService   = require('./smsService');
 const automations  = require('./automations');
 
 // ─── PesaPal Config Helpers ───────────────────────────────────────────────────
-const PESAPAL_CONFIG_FILE = path.join(__dirname, 'pesapal-config.json');
+const CONFIG_DIR = process.env.DATA_DIR || __dirname;
+fs.mkdirSync(CONFIG_DIR, { recursive: true });
+const PESAPAL_CONFIG_FILE = path.join(CONFIG_DIR, 'pesapal-config.json');
 
 function loadPesapalConfig() {
   try {

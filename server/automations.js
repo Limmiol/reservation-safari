@@ -32,7 +32,7 @@ function resolveLang(record) {
   return 'en';
 }
 
-const CONFIG_FILE = path.join(__dirname, 'automation-config.json');
+const CONFIG_FILE = path.join(process.env.DATA_DIR || __dirname, 'automation-config.json');
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
