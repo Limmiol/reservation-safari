@@ -50,6 +50,7 @@ const save = () => {
     try {
       if (fs.existsSync(TEMP_PATH)) fs.unlinkSync(TEMP_PATH);
     } catch (_) {}
+    throw new Error(`Database persistence failed: ${err.message}`);
   }
 };
 
