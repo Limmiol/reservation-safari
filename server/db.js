@@ -5,25 +5,52 @@
 const fs = require('fs');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, 'data.json');
+const DB_PATH = path.join(process.env.DATA_DIR || __dirname, 'data.json');
+const BACKUP_PATH = path.join(process.env.DATA_DIR || __dirname, 'data.json.bak');
+const TEMP_PATH = path.join(process.env.DATA_DIR || __dirname, 'data.json.tmp');
+
+// On the first run with a mounted persistent disk, copy the bundled database
+// into the persistent directory. Later starts always load only the persisted copy.
+if (process.env.DATA_DIR) {
+  fs.mkdirSync(process.env.DATA_DIR, { recursive: true });
+  if (!fs.existsSync(DB_PATH) && fs.existsSync(path.join(__dirname, 'data.json'))) {
+    fs.copyFileSync(path.join(__dirname, 'data.json'), DB_PATH);
+  }
+}
 
 // Load or initialise
 let _db = { users: [], entities: {} };
 if (fs.existsSync(DB_PATH)) {
-  try { _db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch {}
+  try {
+    _db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
+  } catch (err) {
+    console.error('[DB] Failed to parse data.json:', err.message);
+    if (fs.existsSync(BACKUP_PATH)) {
+      try {
+        _db = JSON.parse(fs.readFileSync(BACKUP_PATH, 'utf8'));
+        console.warn('[DB] Loaded backup data.json.bak after parse failure.');
+      } catch (backupErr) {
+        console.error('[DB] Failed to parse backup file:', backupErr.message);
+      }
+    }
+  }
 }
 
-// Debounced async save — never blocks the event loop.
-// Batches rapid consecutive writes into a single disk flush after 150 ms.
-let _saveTimer = null;
+// Save immediately to disk so created/updated/deleted entities survive refresh.
+// Writes atomically through a temp file and keeps a backup of the previous DB.
 const save = () => {
-  if (_saveTimer) clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(() => {
-    const json = JSON.stringify(_db, null, 2);
-    fs.writeFile(DB_PATH, json, (err) => {
-      if (err) console.error('[DB] Save error:', err.message);
-    });
-  }, 150);
+  try {
+    if (fs.existsSync(DB_PATH)) {
+      fs.copyFileSync(DB_PATH, BACKUP_PATH);
+    }
+    fs.writeFileSync(TEMP_PATH, JSON.stringify(_db, null, 2));
+    fs.renameSync(TEMP_PATH, DB_PATH);
+  } catch (err) {
+    console.error('[DB] Save error:', err.message);
+    try {
+      if (fs.existsSync(TEMP_PATH)) fs.unlinkSync(TEMP_PATH);
+    } catch (_) {}
+  }
 };
 
 // ── Users ────────────────────────────────────────────────────────────────────

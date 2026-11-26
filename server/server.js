@@ -88,8 +88,11 @@ async function ensurePesapalIpn(cfg, token, base, callbackUrl) {
   return ipnId;
 }
 
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(process.env.DATA_DIR || __dirname, 'uploads');
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
 const storage = multer.diskStorage({
-  destination: path.join(__dirname, 'uploads'),
+  destination: UPLOAD_DIR,
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname);
     cb(null, `${uuidv4()}${ext}`);
@@ -149,7 +152,7 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 
 // Serve uploaded files as static assets
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads', express.static(UPLOAD_DIR));
 
 // ─── Auth Middleware ──────────────────────────────────────────────────────────
 const auth = (req, res, next) => {
@@ -1557,8 +1560,9 @@ app.post('/api/bookings/scan', auth, (req, res) => {
   res.json({
     success: true,
     scan,
+
     booking: {
-      id: b.id, ref: b.booking_ref,
+           id: b.id, ref: b.booking_ref,
       client_name: b.client_name, package_name: b.package_name,
       start_date: b.start_date, end_date: b.end_date,
       num_guests: b.num_guests, status: b.status,

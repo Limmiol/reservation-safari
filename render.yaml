@@ -1,0 +1,82 @@
+# Render manifest for Reservation Safari
+# Replace placeholders before using (service names, repo, and secrets should be configured in Render dashboard).
+
+services:
+  - type: static_site
+    name: reservation-safari-frontend
+    repo: REPLACE_WITH_GITHUB_REPO
+    branch: main
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    env:
+      - key: VITE_API_URL
+        value: REPLACE_WITH_BACKEND_URL
+
+  - type: web
+    name: reservation-safari-backend
+    repo: REPLACE_WITH_GITHUB_REPO
+    branch: main
+    env: docker
+    dockerFilePath: Dockerfile.backend
+    envVars:
+      - key: PORT
+        value: "3001"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        value: REPLACE_WITH_SECRET (set in dashboard)
+      - key: ALLOWED_ORIGINS
+        value: REPLACE_WITH_FRONTEND_URL
+
+# Notes:
+# - This file is a template. Do NOT store secrets here. Set secrets and sensitive env vars in the Render dashboard or via the Render API.
+# - After creating the backend service, set the frontend `VITE_API_URL` to the backend's URL and trigger a frontend deploy.# Render service manifest for Reservation Safari
+# Edit the placeholders before using. Do NOT commit secrets to the repo.
+
+services:
+  - type: web
+    name: reservation-safari-backend
+    env: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile.backend
+    branch: main
+    region: oregon
+    disk:
+      name: reservation-safari-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DATA_DIR
+        value: /var/data
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+
+  - type: static_site
+    name: reservation-safari-frontend
+    env: static
+    branch: main
+    region: oregon
+    buildCommand: npm install && npm run build
+    publishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+
+# If you prefer both services built from a single repo root with Docker, change the frontend service
+# to a web service and point `dockerfilePath` to `Dockerfile.frontend`.
+
+# After creating services in Render, set these secrets in the Render dashboard for the backend service:
+# - JWT_SECRET (strong, >32 chars)
+# - EMAIL_USER, EMAIL_PASS, EMAIL_HOST, EMAIL_PORT, EMAIL_FROM_NAME
+# - WEBHOOK_SECRET, any payment provider keys (STRIPE_*, PESAPAL_*)
+# - ALLOWED_ORIGINS should include the frontend URL(s) (already added to .env.production)
+
+# To deploy with this manifest: in Render dashboard choose "Create a new service" → "From file" and point to this render.yaml.
