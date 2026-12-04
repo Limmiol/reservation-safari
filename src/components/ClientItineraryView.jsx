@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { ChevronDown, ChevronUp, MapPin, Truck, Clock } from 'lucide-react';
+import { ChevronDown, ChevronUp, MapPin, Truck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function ClientItineraryView({ booking, packageData }) {

@@ -5,7 +5,6 @@ import { translate } from '@/lib/translations';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight, Plane, MapPin, Building2 } from 'lucide-react';
-import { formatDate } from '@/lib/helpers';
 import { cn } from '@/lib/utils';
 
 export default function Calendar() {

@@ -11,7 +11,7 @@ import {
   Plus, Edit2, Trash2, Globe, Mail, Phone, TrendingUp,
   BookOpen, DollarSign, Calendar, AlertCircle, CheckCircle,
   Clock, ExternalLink, Link2, Webhook, Copy, RefreshCw,
-  ShieldCheck, ArrowDownLeft, Banknote, BarChart3, Activity,
+  ShieldCheck, ArrowDownLeft, Banknote, Activity,
   ChevronRight, Zap,
 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
@@ -126,7 +126,7 @@ export default function OTAs() {
     onSuccess: () => {
       toast({ title: 'OTA channel added' });
       setFormData(EMPTY_FORM); setIsOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['otas'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'otas' });
     },
     onError: (err) => toast({ title: 'Error', description: err.message, variant: 'destructive' }),
   });
@@ -136,26 +136,26 @@ export default function OTAs() {
     onSuccess: () => {
       toast({ title: 'OTA updated' });
       setFormData(EMPTY_FORM); setEditingId(null); setIsOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['otas'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'otas' });
     },
     onError: (err) => toast({ title: 'Error', description: err.message, variant: 'destructive' }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.OTA.delete(id),
-    onSuccess: () => { toast({ title: 'OTA removed' }); queryClient.invalidateQueries({ queryKey: ['otas'] }); },
+    onSuccess: () => { toast({ title: 'OTA removed' }); queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'otas' }); },
   });
 
   const linkMutation = useMutation({
     mutationFn: ({ bookingId, otaId, otaName }) =>
       base44.entities.Booking.update(bookingId, { ota_id: otaId, ota_name: otaName }),
-    onSuccess: () => { toast({ title: 'Booking linked' }); queryClient.invalidateQueries({ queryKey: ['bookings'] }); },
+    onSuccess: () => { toast({ title: 'Booking linked' }); queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'bookings' }); },
   });
 
   const unlinkMutation = useMutation({
     mutationFn: (bookingId) =>
       base44.entities.Booking.update(bookingId, { ota_id: null, ota_name: '' }),
-    onSuccess: () => { toast({ title: 'Booking unlinked' }); queryClient.invalidateQueries({ queryKey: ['bookings'] }); },
+    onSuccess: () => { toast({ title: 'Booking unlinked' }); queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'bookings' }); },
   });
 
   // Record a commission settlement
@@ -171,7 +171,7 @@ export default function OTAs() {
     }];
     await base44.entities.OTA.update(settlementOtaId, { settlements: JSON.stringify(updated) });
     toast({ title: 'Settlement recorded', description: `${formatCurrency(Number(settlementForm.amount))} marked as settled.` });
-    queryClient.invalidateQueries({ queryKey: ['otas'] });
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'otas' });
     setSettlementOtaId(null);
     setSettlementForm({ amount: '', date: new Date().toISOString().slice(0, 10), notes: '' });
   };
@@ -291,7 +291,7 @@ export default function OTAs() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {otas.map((ota) => {
-            const stats = useOtaStatsHelper(ota, bookingsByOta);
+            const stats = getOtaStats(ota, bookingsByOta);
             const StatusIcon = STATUS_ICONS[ota.status] || CheckCircle;
             const isExpired = ota.contract_end && new Date(ota.contract_end) < new Date();
             const expiringSoon = ota.contract_end && !isExpired && new Date(ota.contract_end) < new Date(Date.now() + 30 * 86400000);
@@ -725,7 +725,7 @@ export default function OTAs() {
               <div className="bg-orange-50 border border-orange-200 rounded-lg p-3 text-sm">
                 <div className="text-orange-700 font-medium">{settlementOta.name}</div>
                 {(() => {
-                  const s = useOtaStatsHelper(settlementOta, bookingsByOta);
+                  const s = getOtaStats(settlementOta, bookingsByOta);
                   return <div className="text-orange-600 text-xs mt-0.5">Outstanding: {formatCurrency(s.outstanding)}</div>;
                 })()}
               </div>
@@ -761,7 +761,7 @@ export default function OTAs() {
 }
 
 // Moved outside component to avoid Rules of Hooks violation
-function useOtaStatsHelper(ota, bookingsByOta) {
+function getOtaStats(ota, bookingsByOta) {
   const linked = bookingsByOta[ota.id] || [];
   const totalRevenue = linked.reduce((s, b) => s + (Number(b.total_amount) || 0), 0);
   const commission = totalRevenue * ((ota.commission_rate || 0) / 100);

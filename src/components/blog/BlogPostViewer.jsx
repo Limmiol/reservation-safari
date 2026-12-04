@@ -1,6 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Clock, Calendar, User, Tag } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowLeft, Clock, Calendar, User } from 'lucide-react';
 import { formatDate } from '@/lib/helpers';
 import ReactMarkdown from 'react-markdown';
 

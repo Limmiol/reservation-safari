@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Search, Edit, Trash2, Package, Upload, X, Eye, Heart, Star, FileDown, ListChecks } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Package, Upload, X, Heart, Star, FileDown, ListChecks } from 'lucide-react';
 import StatusBadge from '@/components/ui/StatusBadge';
 import PageHeader from '@/components/ui/PageHeader';
 import EmptyState from '@/components/ui/EmptyState';
@@ -51,17 +51,17 @@ export default function Packages() {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Package.create(data),
-    onSuccess: () => { celebrate('side'); queryClient.invalidateQueries({ queryKey: ['packages'] }); closeForm(); },
+    onSuccess: () => { celebrate('side'); queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'packages' }); closeForm(); },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Package.update(id, data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['packages'] }); closeForm(); },
+    onSuccess: () => { queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'packages' }); closeForm(); },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Package.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['packages'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'packages' }),
   });
 
   const openCreate = () => { setEditing(null); setForm(EMPTY_FORM); setShowForm(true); };

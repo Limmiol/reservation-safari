@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
 import { useLanguage } from '@/lib/LanguageContext';
 import { translate } from '@/lib/translations';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Users, Plus, Phone, Mail, MapPin, Edit2, Trash2, Star } from 'lucide-react';
+import { Users, Plus, Phone, Mail, Edit2, Trash2 } from 'lucide-react';
 import StatusBadge from '@/components/ui/StatusBadge';
 
 export default function Agents() {
@@ -45,7 +43,7 @@ export default function Agents() {
 
   const handleDelete = (agentId) => {
     // Would delete agent from DB
-    queryClient.invalidateQueries({ queryKey: ['agents'] });
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'agents' });
   };
 
   return (

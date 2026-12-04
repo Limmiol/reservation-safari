@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, Receipt, Eye, Download, Send, Search, DollarSign, AlertCircle, CheckCircle2, Clock, TrendingUp } from 'lucide-react';
+import { Plus, Receipt, Eye, Download, Send, Search, AlertCircle, CheckCircle2, Clock, TrendingUp } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { celebrate } from '@/lib/confetti';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -77,14 +77,14 @@ export default function Invoices() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Invoice.update(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['invoices'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'invoices' }),
   });
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Invoice.create(data),
     onSuccess: () => {
       celebrate();
-      queryClient.invalidateQueries({ queryKey: ['invoices'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'invoices' });
       setShowForm(false);
       setFormData(RESET);
       setSelectedBooking(null);

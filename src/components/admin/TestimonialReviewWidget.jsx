@@ -22,7 +22,7 @@ export default function TestimonialReviewWidget() {
     mutationFn: (id) =>
       base44.entities.Feedback.update(id, { status: 'approved', admin_notes: adminNotes }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-feedbacks'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'admin-feedbacks' });
       setSelectedFeedback(null);
       setAdminNotes('');
     },
@@ -32,7 +32,7 @@ export default function TestimonialReviewWidget() {
     mutationFn: (id) =>
       base44.entities.Feedback.update(id, { status: 'rejected', admin_notes: adminNotes }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-feedbacks'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'admin-feedbacks' });
       setSelectedFeedback(null);
       setAdminNotes('');
     },
@@ -42,7 +42,7 @@ export default function TestimonialReviewWidget() {
     mutationFn: (id) =>
       base44.entities.Feedback.update(id, { featured: !selectedFeedback?.featured }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-feedbacks'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'admin-feedbacks' });
     },
   });
 

@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Package, CalendarDays, BookOpen,
-  FileText, Receipt, CreditCard, Ticket, Plane, ClipboardList,
-  History, ChevronLeft, ChevronRight, LogOut, Compass, MessageSquare, Settings, Bot, User, Globe,
+  FileText, Receipt, CreditCard, Ticket, Plane, ClipboardList, ChevronLeft, ChevronRight, LogOut, MessageSquare, Settings, Bot, User, Globe,
   Truck, Wrench, Briefcase, Map, DollarSign, Layers, TrendingDown, TrendingUp, Newspaper, PenSquare, MapPin, X,
   Compass as GuideIcon, Zap, BarChart2, Library, Sparkles, FileUp, Sun, Wand2, ScanLine
 } from 'lucide-react';

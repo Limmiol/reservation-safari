@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { MessageSquare, Send, Plus, Search, Mail, Reply, User } from 'lucide-react';
+import { MessageSquare, Send, Plus, Search, Mail, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const API = '';
@@ -123,7 +123,7 @@ export default function Messages() {
     unreadIds.forEach(id => {
       base44.entities.Message.update(id, { is_read: true }).catch(() => {});
     });
-    queryClient.invalidateQueries({ queryKey: ['messages'] });
+    queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'messages' });
   }, [selectedId]);
 
   // Reply mutation — posts to /api/messages/reply
@@ -142,7 +142,7 @@ export default function Messages() {
       });
       setReplyText('');
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['messages'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'messages' }),
   });
 
   // New conversation mutation
@@ -159,7 +159,7 @@ export default function Messages() {
       setShowNewDialog(false);
       setNewEmail(''); setNewName(''); setNewSubject(''); setNewBody('');
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['messages'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'messages' }),
   });
 
   const totalUnread = conversations.reduce((s, c) => s + c.unread, 0);

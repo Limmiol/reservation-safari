@@ -37,7 +37,7 @@ export default function Flights() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.FlightTicket.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['flights'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'flights' });
       setShowForm(false);
       setFormData(RESET);
       setSelectedBooking(null);

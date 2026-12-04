@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import StatusBadge from '@/components/ui/StatusBadge';
 import { toast } from 'sonner';
 import { Plus, Trash2, Pencil, TrendingDown, Search, Receipt, Download } from 'lucide-react';
-import CurrencySelect, { CURRENCY_SYMBOLS } from '@/components/ui/CurrencySelect';
+import CurrencySelect from '@/components/ui/CurrencySelect';
 import ReportDownloadModal from '@/components/ReportDownloadModal';
 import { formatCurrency } from '@/lib/helpers';
 
@@ -34,18 +34,16 @@ export default function Expenses() {
   const [search, setSearch] = useState('');
   const qc = useQueryClient();
 
-  if (isLoadingAuth) {
-    return <div className="min-h-screen bg-background p-6 flex items-center justify-center">Loading...</div>;
-  }
-
-  const { data: expenses = [] } = useQuery({
+  const { data: expenses = [], isLoading: isLoadingExpenses } = useQuery({
     queryKey: ['expenses'],
     queryFn: () => base44.entities.Expense.list('-expense_date'),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
-  const { data: vehicleExpenses = [] } = useQuery({
+  const { data: vehicleExpenses = [], isLoading: isLoadingVehicleExpenses } = useQuery({
     queryKey: ['vehicle-expenses-all'],
     queryFn: () => base44.entities.VehicleExpense.list('-expense_date'),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
   const mappedVehicleExpenses = vehicleExpenses.map(exp => ({
@@ -81,7 +79,7 @@ export default function Expenses() {
     },
     onSuccess: () => {
       toast.success(editing ? 'Expense updated' : 'Expense added');
-      qc.invalidateQueries({ queryKey: ['expenses'] });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
       setOpen(false); setEditing(null); setForm(empty);
     },
   });
@@ -101,10 +99,10 @@ export default function Expenses() {
     },
     onSuccess: () => {
       toast.success('Deleted');
-      qc.invalidateQueries({ queryKey: ['expenses'] });
-      qc.invalidateQueries({ queryKey: ['vehicle-expenses-all'] });
-      qc.invalidateQueries({ queryKey: ['vehicle-expenses', 'financial-statements'] });
-      qc.invalidateQueries({ queryKey: ['expenses', 'financial-statements'] });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses-all' });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses' });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
     },
   });
 
@@ -129,6 +127,10 @@ export default function Expenses() {
   const expenseCurrencies = Object.keys(totalsByCurrency);
   const reportCurrency = expenseCurrencies.length ? expenseCurrencies[0] : defaultCurrency;
   const totalExpense = expenseCurrencies.reduce((sum, curr) => sum + totalsByCurrency[curr], 0);
+
+  if (isLoadingAuth || isLoadingExpenses || isLoadingVehicleExpenses) {
+    return <div className="min-h-screen bg-background p-6 flex items-center justify-center">Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background p-6">

@@ -1,6 +1,5 @@
 import React from 'react';
 import { getSiteConfig } from '@/lib/siteConfig';
-import { Compass } from 'lucide-react';
 
 /**
  * Reusable branded header for all printed/viewed documents.

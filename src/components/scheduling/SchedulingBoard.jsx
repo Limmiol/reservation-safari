@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Truck, Users, Wrench, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 const getResourceIcon = (type) => {

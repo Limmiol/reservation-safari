@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import StatusBadge from '@/components/ui/StatusBadge';
-import { Plus, Trash2, Pencil, Eye, Car, Users, Gauge, Fuel, ShieldCheck, CalendarClock, Wrench, Truck, Bus, Download, DollarSign } from 'lucide-react';
+import { Plus, Trash2, Pencil, Eye, Car, Users, Gauge, Fuel, ShieldCheck, CalendarClock, Wrench, Truck, Bus, Download } from 'lucide-react';
 import VehicleDetailsPanel from '@/components/vehicles/VehicleDetailsPanel';
 import ReportDownloadModal from '@/components/ReportDownloadModal';
 
@@ -68,7 +67,7 @@ export default function Vehicles() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Vehicle.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicles' });
       resetForm();
       setIsOpen(false);
     },
@@ -77,7 +76,7 @@ export default function Vehicles() {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Vehicle.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicles' });
       resetForm();
       setIsOpen(false);
     },
@@ -85,7 +84,7 @@ export default function Vehicles() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Vehicle.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['vehicles'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicles' }),
   });
 
   const handleSubmit = (e) => {

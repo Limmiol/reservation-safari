@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import PageHeader from '@/components/ui/PageHeader';
-import { FileText, TrendingUp, TrendingDown, Wallet, ShieldCheck } from 'lucide-react';
+import { FileText, TrendingUp, Wallet } from 'lucide-react';
 
 function parseDate(value) {
   return value ? new Date(value + 'T00:00:00') : null;
@@ -34,74 +34,73 @@ export default function FinancialStatements() {
   const [startDate, setStartDate] = useState(yearStart.toISOString().slice(0, 10));
   const [endDate, setEndDate] = useState(today.toISOString().slice(0, 10));
 
-  if (isLoadingAuth) {
+  const { data: income = [], isLoading: isLoadingIncome } = useQuery({
+    queryKey: ['income', 'financial-statements'],
+    queryFn: () => base44.entities.Income.list('-income_date', 500),
+    enabled: !isLoadingAuth && Boolean(user),
+  });
+  const { data: expenses = [], isLoading: isLoadingExpenses } = useQuery({
+    queryKey: ['expenses', 'financial-statements'],
+    queryFn: () => base44.entities.Expense.list('-expense_date', 500),
+    enabled: !isLoadingAuth && Boolean(user),
+  });
+  const { data: vehicleExpenses = [], isLoading: isLoadingVehicleExpenses } = useQuery({
+    queryKey: ['vehicle-expenses', 'financial-statements'],
+    queryFn: () => base44.entities.VehicleExpense.list('-expense_date', 500),
+    enabled: !isLoadingAuth && Boolean(user),
+  });
+  const { data: invoices = [], isLoading: isLoadingInvoices } = useQuery({
+    queryKey: ['invoices', 'financial-statements'],
+    queryFn: () => base44.entities.Invoice.list('-created_date', 500),
+    enabled: !isLoadingAuth && Boolean(user),
+  });
+  const { data: payments = [], isLoading: isLoadingPayments } = useQuery({
+    queryKey: ['payments', 'financial-statements'],
+    queryFn: () => base44.entities.Payment.list('-created_date', 500),
+    enabled: !isLoadingAuth && Boolean(user),
+  });
+
+  if (isLoadingAuth || isLoadingIncome || isLoadingExpenses || isLoadingVehicleExpenses || isLoadingInvoices || isLoadingPayments) {
     return <div className="p-6 md:p-8 max-w-7xl mx-auto min-h-screen flex items-center justify-center">Loading...</div>;
   }
 
-  const { data: income = [] } = useQuery({
-    queryKey: ['income', 'financial-statements'],
-    queryFn: () => base44.entities.Income.list('-income_date', 500),
-  });
-  const { data: expenses = [] } = useQuery({
-    queryKey: ['expenses', 'financial-statements'],
-    queryFn: () => base44.entities.Expense.list('-expense_date', 500),
-  });
-  const { data: vehicleExpenses = [] } = useQuery({
-    queryKey: ['vehicle-expenses', 'financial-statements'],
-    queryFn: () => base44.entities.VehicleExpense.list('-expense_date', 500),
-  });
-  const { data: invoices = [] } = useQuery({
-    queryKey: ['invoices', 'financial-statements'],
-    queryFn: () => base44.entities.Invoice.list('-created_date', 500),
-  });
-  const { data: payments = [] } = useQuery({
-    queryKey: ['payments', 'financial-statements'],
-    queryFn: () => base44.entities.Payment.list('-created_date', 500),
-  });
-
-  const range = useMemo(() => ({
+  const range = {
     start: parseDate(startDate),
     end: parseDate(endDate),
-  }), [startDate, endDate]);
+  };
 
-  const filteredIncome = useMemo(() => income.filter(item => {
+  const filteredIncome = income.filter(item => {
     const date = parseDate(item.income_date || item.created_date);
     return date && range.start && range.end && date >= range.start && date <= range.end;
-  }), [income, range]);
+  });
 
-  const filteredExpenses = useMemo(() => expenses.filter(item => {
+  const filteredExpenses = expenses.filter(item => {
     const date = parseDate(item.expense_date || item.created_date);
     return date && range.start && range.end && date >= range.start && date <= range.end;
-  }), [expenses, range]);
+  });
 
-  const filteredVehicleExpenses = useMemo(() => vehicleExpenses.filter(item => {
+  const filteredVehicleExpenses = vehicleExpenses.filter(item => {
     const date = parseDate(item.expense_date || item.created_date);
     return date && range.start && range.end && date >= range.start && date <= range.end;
-  }), [vehicleExpenses, range]);
+  });
 
   // Create a Set of expense IDs that are linked to vehicle expenses to avoid duplication
-  const linkedExpenseIds = useMemo(() => 
-    new Set(vehicleExpenses.map(v => v.expense_id).filter(Boolean)),
-    [vehicleExpenses]
-  );
+  const linkedExpenseIds = new Set(vehicleExpenses.map(v => v.expense_id).filter(Boolean));
 
   // Filter out regular expenses that are already represented as vehicle expenses
-  const uniqueFilteredExpenses = useMemo(() =>
-    filteredExpenses.filter(e => !linkedExpenseIds.has(e.id)),
-    [filteredExpenses, linkedExpenseIds]
-  );
+  const uniqueFilteredExpenses = filteredExpenses.filter(e => !linkedExpenseIds.has(e.id));
 
-  const filteredInvoices = useMemo(() => invoices.filter(item => {
+  const filteredInvoices = invoices.filter(item => {
     const date = parseDate(item.invoice_date || item.created_date || item.due_date);
     return date && range.start && range.end && date >= range.start && date <= range.end;
-  }), [invoices, range]);
+  });
 
-  const filteredPayments = useMemo(() => payments.filter(item => {
+  const filteredPayments = payments.filter(item => {
     const date = parseDate(item.payment_date || item.created_date);
     return date && range.start && range.end && date >= range.start && date <= range.end;
-  }), [payments, range]);
+  });
 
-  const totals = useMemo(() => {
+  const totals = (() => {
     const revenue = filteredIncome.reduce((sum, item) => sum + safeNumber(item.amount), 0);
     const expenseTotal = uniqueFilteredExpenses.reduce((sum, item) => sum + safeNumber(item.amount), 0)
       + filteredVehicleExpenses.reduce((sum, item) => sum + safeNumber(item.amount), 0);
@@ -138,7 +137,7 @@ export default function FinancialStatements() {
       equity,
       netProfit,
     };
-  }, [filteredIncome, filteredExpenses, filteredInvoices, filteredPayments]);
+  })();
 
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6 min-h-screen">

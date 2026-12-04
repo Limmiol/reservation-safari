@@ -9,9 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import StatusBadge from '@/components/ui/StatusBadge';
 import { formatDate } from '@/lib/helpers';
-import { Calendar as CalendarIcon, Clock, MapPin, Users, Car, Plus, Filter } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock, Users, Plus } from 'lucide-react';
 
 export default function DriverScheduler() {
   const [selectedDate, setSelectedDate] = useState(new Date());

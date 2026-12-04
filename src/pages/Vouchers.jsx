@@ -57,7 +57,7 @@ export default function Vouchers() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Voucher.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vouchers'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vouchers' });
       setShowForm(false);
       setFormData(RESET);
       setSelectedBooking(null);

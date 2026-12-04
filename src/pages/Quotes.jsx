@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Plus, FileText, Eye, Download, ArrowDownToLine, Trash2, RefreshCw, Upload, X as XIcon, Send } from 'lucide-react';
+import { Plus, FileText, Eye, Download, Trash2, RefreshCw, Upload, X as XIcon, Send } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { useLanguage } from '@/lib/LanguageContext';
 import { translate } from '@/lib/translations';
@@ -14,7 +14,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import PageHeader from '@/components/ui/PageHeader';
-import StatusBadge from '@/components/ui/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
 import BookingInfoCard from '@/components/BookingInfoCard';
 import { formatCurrency, formatDate, generateRef } from '@/lib/helpers';
@@ -99,14 +98,14 @@ export default function Quotes() {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Quote.update(id, data),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['quotes'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'quotes' }),
   });
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Quote.create(data),
     onSuccess: () => {
       celebrate('stars');
-      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'quotes' });
       setShowForm(false);
       setFormData(RESET);
       setSelectedBooking(null);
@@ -115,7 +114,7 @@ export default function Quotes() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Quote.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['quotes'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'quotes' }),
   });
 
   const handleGenerateAnother = (q) => {

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function IssueReportForm({ driverName, driverId }) {
@@ -39,7 +39,7 @@ export default function IssueReportForm({ driverName, driverId }) {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['driver-issues'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'driver-issues' });
       setSubmitted(true);
       toast.success('Issue reported successfully');
       setTimeout(() => {

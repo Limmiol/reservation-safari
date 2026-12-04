@@ -2,10 +2,9 @@ import React, { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Calendar, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import SchedulingBoard from '@/components/scheduling/SchedulingBoard';
 import AvailabilityPanel from '@/components/scheduling/AvailabilityPanel';
 
@@ -45,14 +44,14 @@ export default function ResourceScheduler() {
   const createAssignmentMutation = useMutation({
     mutationFn: (data) => base44.entities.ResourceAssignment.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['assignments'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'assignments' });
     },
   });
 
   const updateAssignmentMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.ResourceAssignment.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['assignments'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'assignments' });
     },
   });
 

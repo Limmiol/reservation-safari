@@ -70,10 +70,17 @@ export default function Clients() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.Client.create(data),
+    mutationFn: (data) => {
+      const payload = {
+        ...data,
+        client_source: user?.role === 'agent' ? 'agent' : (data.client_source || 'direct'),
+        agent_name: user?.role === 'agent' ? user.full_name : data.agent_name,
+      };
+      return base44.entities.Client.create(payload);
+    },
     onSuccess: () => {
       celebrate();
-      queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'clients' });
       setShowForm(false);
       setFormData({});
     },
@@ -243,6 +250,12 @@ export default function Clients() {
                       <span>{client.nationality}</span>
                     </div>
                   )}
+                  {(client.client_source === 'agent' || client.agent_name) && (
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Briefcase className="w-3.5 h-3.5 flex-shrink-0" />
+                      <span>Added by agent{client.agent_name ? `: ${client.agent_name}` : ''}</span>
+                    </div>
+                  )}
                 </div>
 
                 {client.notes && (
@@ -312,6 +325,11 @@ export default function Clients() {
               </Select>
               <p className="text-xs text-muted-foreground">Emails and SMS will be sent in this language.</p>
             </div>
+            {user?.role === 'agent' && (
+              <div className="rounded-xl border border-border bg-secondary/60 p-3 text-xs text-muted-foreground">
+                This client will be recorded as added by your agent account for tracking and reporting.
+              </div>
+            )}
             <div className="space-y-2">
               <Label>{t('notes')}</Label>
               <Input value={formData.notes || ''} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} />

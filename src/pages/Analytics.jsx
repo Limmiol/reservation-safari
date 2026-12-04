@@ -4,9 +4,9 @@ import { base44 } from '@/api/base44Client';
 import { formatCurrency } from '@/lib/helpers';
 import {
   AreaChart, Area, BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, FunnelChart, Funnel, LabelList,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import { TrendingUp, TrendingDown, Users, BookOpen, CreditCard, Package, Globe, DollarSign, BarChart2, Activity } from 'lucide-react';
+import { TrendingUp, TrendingDown, BookOpen, Globe, DollarSign, BarChart2, Activity } from 'lucide-react';
 
 const COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#a855f7', '#ef4444', '#06b6d4', '#f97316'];
 

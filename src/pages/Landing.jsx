@@ -10,50 +10,124 @@ export default function Landing() {
   return (
     <div style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif" }}>
       <style>{`
-        .landing-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
-        .landing-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
-        .landing-hero-img { display: flex; }
-        @media (max-width: 900px) {
-          .landing-hero { grid-template-columns: 1fr; gap: 32px; }
-          .landing-features { grid-template-columns: 1fr 1fr; gap: 16px; }
-          .landing-hero-img { display: none; }
+        .landing-nav {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 24px 32px;
+          position: sticky;
+          top: 0;
+          z-index: 20;
+          backdrop-filter: blur(18px);
+          background: rgba(255,255,255,0.88);
+          border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+          box-shadow: 0 20px 80px rgba(15, 23, 42, 0.05);
         }
-        @media (max-width: 560px) {
+        .landing-brand {
+          font-size: 1.5rem;
+          font-weight: 800;
+          color: #111827;
+          letter-spacing: -0.03em;
+        }
+        .landing-section {
+          background: linear-gradient(135deg, #f7fdf6 0%, #ffffff 100%);
+          padding: 80px 24px 56px;
+          max-width: 1400px;
+          margin: 0 auto;
+          border-radius: 36px;
+          box-shadow: 0 40px 120px rgba(15, 23, 42, 0.08);
+        }
+        .landing-hero {
+          display: grid;
+          grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+          gap: 56px;
+          align-items: center;
+        }
+        .landing-hero-content {
+          max-width: 620px;
+        }
+        .landing-hero-img {
+          display: flex;
+          position: relative;
+          justify-content: center;
+        }
+        .landing-hero-img::before {
+          content: "";
+          position: absolute;
+          inset: -24px;
+          background: radial-gradient(circle at top left, rgba(34,197,94,0.16), transparent 45%);
+          filter: blur(36px);
+          z-index: 0;
+        }
+        .landing-button {
+          background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+          color: #ffffff;
+          border: none;
+          padding: 16px 36px;
+          border-radius: 14px;
+          cursor: pointer;
+          font-size: 16px;
+          font-weight: 700;
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+          box-shadow: 0 18px 36px rgba(34, 197, 94, 0.22);
+        }
+        .landing-button:hover { transform: translateY(-3px); background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+        .landing-features {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 24px;
+          margin-top: 40px;
+        }
+        .landing-feature-card {
+          background: #ffffff;
+          border: 1px solid rgba(15, 23, 42, 0.06);
+          border-radius: 24px;
+          padding: 28px 24px;
+          min-height: 220px;
+          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .landing-feature-card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 30px 60px rgba(15, 23, 42, 0.08);
+          border-color: rgba(34, 197, 94, 0.24);
+        }
+        .landing-hero-img img {
+          width: 100%;
+          border-radius: 28px;
+          z-index: 1;
+          position: relative;
+        }
+        @media (max-width: 900px) {
+          .landing-section { border-radius: 28px; padding: 56px 18px 40px; }
+          .landing-hero { grid-template-columns: 1fr; gap: 34px; }
+          .landing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+          .landing-hero-img::before { inset: -16px; }
+        }
+        @media (max-width: 720px) {
+          .landing-nav { flex-wrap: wrap; justify-content: center; padding: 20px; }
+          .landing-hero { gap: 28px; }
           .landing-features { grid-template-columns: 1fr; }
+          .landing-hero-img { display: none; }
         }
       `}</style>
       {/* Navigation */}
-      <nav style={{ background: '#ffffff', borderBottom: '1px solid #e8e8e8', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <nav className="landing-nav">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ fontSize: '22px', fontWeight: '800', color: '#2ecc71', letterSpacing: '-0.5px' }}>Reservation Safari</div>
+          <div className="landing-brand">Reservation Safari</div>
         </div>
-        <button
-          onClick={handleLogin}
-          style={{
-            background: 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)',
-            color: '#ffffff',
-            border: 'none',
-            padding: '10px 24px',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '600',
-            transition: 'all 0.3s ease'
-          }}
-          onMouseEnter={(e) => e.target.style.transform = 'translateY(-2px)'}
-          onMouseLeave={(e) => e.target.style.transform = 'translateY(0)'}
-        >
+        <button className="landing-button" onClick={handleLogin}>
           Sign In
         </button>
       </nav>
 
       {/* Hero Section */}
-      <section className="landing-hero" style={{
-        background: 'linear-gradient(135deg, #f0faf3 0%, #ffffff 100%)',
-        padding: '60px 24px',
-        maxWidth: '1400px',
-        margin: '0 auto'
-      }}>
+      <section className="landing-section">
+        <div className="landing-hero">
+          <div className="landing-hero-content">
         {/* Left Content */}
         <div>
           <h1 style={{
@@ -75,26 +149,7 @@ export default function Landing() {
            Reservation Safari is the #1 safari management software for African tour operators. Manage bookings, payments, vehicles, drivers, equipment, and create unforgettable safari experiences — all in one powerful platform.
           </p>
 
-          <button
-            onClick={handleLogin}
-            style={{
-              background: 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)',
-              color: '#ffffff',
-              border: 'none',
-              padding: '16px 40px',
-              borderRadius: '10px',
-              cursor: 'pointer',
-              fontSize: '16px',
-              fontWeight: '700',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              transition: 'all 0.3s ease',
-              boxShadow: '0 10px 30px rgba(46, 158, 79, 0.2)'
-            }}
-            onMouseEnter={(e) => e.target.style.transform = 'translateY(-4px)'}
-            onMouseLeave={(e) => e.target.style.transform = 'translateY(0)'}
-          >
+          <button className="landing-button" onClick={handleLogin}>
             Get Started <ArrowRight size={20} />
           </button>
 
@@ -106,8 +161,9 @@ export default function Landing() {
             ✓ No credit card required · ✓ 24-hour setup · ✓ Free for 14 days
           </p>
         </div>
+      </div>
 
-        {/* Right Image */}
+      {/* Right Image */}
         <div className="landing-hero-img" style={{
           position: 'relative',
           alignItems: 'center',
@@ -134,6 +190,7 @@ export default function Landing() {
             }}
           />
         </div>
+      </div>
       </section>
 
       {/* Features Section */}
@@ -169,27 +226,7 @@ export default function Landing() {
           ].map((feature, i) => {
             const Icon = feature.icon;
             return (
-              <div
-                key={i}
-                style={{
-                  background: '#f9f9f9',
-                  padding: '30px 24px',
-                  borderRadius: '12px',
-                  border: '1px solid #e8e8e8',
-                  textAlign: 'center',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#f0faf3';
-                  e.currentTarget.style.borderColor = '#2ecc71';
-                  e.currentTarget.style.boxShadow = '0 10px 30px rgba(46, 158, 79, 0.1)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#f9f9f9';
-                  e.currentTarget.style.borderColor = '#e8e8e8';
-                  e.currentTarget.style.boxShadow = 'none';
-                }}
-              >
+              <div key={i} className="landing-feature-card">
                 <div style={{
                   width: '48px',
                   height: '48px',

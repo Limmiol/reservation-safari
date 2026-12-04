@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Phone, Globe, FileText, MapPin, Calendar, DollarSign, Users, FileCheck, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, Globe, FileText, Calendar, DollarSign, Users, FileCheck, Plus } from 'lucide-react';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { formatCurrency, formatDate } from '@/lib/helpers';
 import ClientDocuments from '@/components/clients/ClientDocuments';

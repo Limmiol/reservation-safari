@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy, Medal } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 
 export default function DriverLeaderboard({ drivers, feedback, assignments, messages }) {
   const getPerformanceScore = (driverId) => {

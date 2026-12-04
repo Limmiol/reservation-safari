@@ -2,9 +2,8 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Users, Package, CalendarDays, BookOpen, FileText, Receipt, CreditCard,
-  Ticket, Plane, ClipboardList, MessageSquare, Settings, Bot, Globe, Truck, Wrench,
-  Briefcase, Map, DollarSign, Layers, TrendingDown, TrendingUp, Newspaper, PenSquare,
-  MapPin, Zap, Search, ArrowRight, User, BarChart2, X, Library, Sparkles, FileUp, Sun, Wand2
+  Ticket, Plane, ClipboardList, MessageSquare, Settings, Bot, Globe, Truck, Wrench, Map, DollarSign, Layers, TrendingDown, TrendingUp, Newspaper,
+  MapPin, Zap, Search, ArrowRight, User, BarChart2, Library, Sparkles, FileUp, Sun, Wand2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

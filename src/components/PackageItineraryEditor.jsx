@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { GripVertical, Plus, Trash2, ChevronDown, ChevronUp, Upload, X, Image } from 'lucide-react';
+import { GripVertical, Plus, Trash2, ChevronDown, ChevronUp, X, Image } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { base44 } from '@/api/base44Client';

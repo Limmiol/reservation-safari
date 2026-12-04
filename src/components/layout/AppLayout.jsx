@@ -5,7 +5,7 @@ import GlobalSearch from '../GlobalSearch';
 import NotificationBell from '../NotificationBell';
 import { CommandPalette, useCommandPalette } from '../CommandPalette';
 import KeyboardShortcutsModal, { useKeyboardShortcuts } from '../KeyboardShortcutsModal';
-import { Menu, Sun, Moon, Search, Keyboard } from 'lucide-react';
+import { Menu, Sun, Moon, Keyboard } from 'lucide-react';
 
 function useDarkMode() {
   const [dark, setDark] = useState(() => {

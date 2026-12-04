@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Link } from 'react-router-dom';
-import { Plus, Search, BookOpen, Filter, MapPin, Clock, Users as UsersIcon, DollarSign, CheckCircle, Globe, Send, Download, LayoutList, Columns3 } from 'lucide-react';
+import { Plus, BookOpen, MapPin, Clock, Users as UsersIcon, DollarSign, CheckCircle, Send, Download, LayoutList, Columns3 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { celebrate } from '@/lib/confetti';
 import { Button } from '@/components/ui/button';
@@ -121,15 +120,32 @@ export default function Bookings() {
   const [sendingEmail, setSendingEmail] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [formData, setFormData] = useState({ num_guests: 1, status: 'inquiry', booking_source: 'direct' });
+  const [isAgentUser, setIsAgentUser] = useState(false);
   const [selectedPkg, setSelectedPkg] = useState(null);
   const [availabilityError, setAvailabilityError] = useState('');
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'kanban'
 
+  const getDefaultFormData = (currentUser) => ({
+    num_guests: 1,
+    status: 'inquiry',
+    booking_source: currentUser?.role === 'agent' ? 'agent' : 'direct',
+    agent_name: currentUser?.role === 'agent' ? currentUser.full_name || '' : '',
+  });
+
   React.useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
+
+  useEffect(() => {
+    if (user?.role === 'agent') {
+      setIsAgentUser(true);
+      setFormData(prev => ({ ...prev, ...getDefaultFormData(user) }));
+    } else {
+      setIsAgentUser(false);
+    }
+  }, [user]);
 
   const { data: bookings = [] } = useQuery({
     queryKey: ['bookings', user?.email],
@@ -181,7 +197,7 @@ export default function Bookings() {
         } catch {}
       }
 
-      return base44.entities.Booking.create({
+      const bookingPayload = {
         ...data,
         booking_ref: generateRef('SF'),
         client_name: client?.full_name,
@@ -190,13 +206,20 @@ export default function Bookings() {
         total_amount: total,
         end_date: endDate,
         ...(custom_itinerary ? { custom_itinerary } : {}),
-      });
+      };
+
+      if (user?.role === 'agent') {
+        bookingPayload.booking_source = 'agent';
+        bookingPayload.agent_name = user.full_name;
+      }
+
+      return base44.entities.Booking.create(bookingPayload);
     },
     onSuccess: () => {
       celebrate('side');
-      queryClient.invalidateQueries({ queryKey: ['bookings'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'bookings' });
       setShowForm(false);
-      setFormData({ num_guests: 1, status: 'inquiry', booking_source: 'direct' });
+      setFormData(getDefaultFormData(user));
       setSelectedPkg(null);
     },
   });
@@ -429,7 +452,7 @@ export default function Bookings() {
         allRecords={bookings}
       />
 
-      <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) { setFormData({ num_guests: 1, status: 'inquiry', booking_source: 'direct' }); setSelectedPkg(null); } }}>
+      <Dialog open={showForm} onOpenChange={(open) => { setShowForm(open); if (!open) { setFormData(getDefaultFormData(user)); setSelectedPkg(null); } }}>
         <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{t('new_booking_btn')}</DialogTitle></DialogHeader>
           <form onSubmit={(e) => { e.preventDefault(); createMutation.mutate(formData); }} className="space-y-5">
@@ -536,17 +559,25 @@ export default function Bookings() {
             </div>
 
             {/* Booking Source */}
-            <div className="space-y-2">
-              <Label>{t('booking_source')} *</Label>
-              <Select value={formData.booking_source || 'direct'} onValueChange={(v) => setFormData({ ...formData, booking_source: v, ota_name: '', ota_reference: '', agent_id: '' })}>
-                <SelectTrigger><SelectValue placeholder={t('source')} /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="direct">{t('direct')}</SelectItem>
-                  <SelectItem value="ota">OTA Channel</SelectItem>
-                  <SelectItem value="agent">Safari Agent</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            {isAgentUser ? (
+              <div className="space-y-2">
+                <Label>{t('booking_source')}</Label>
+                <Input readOnly value="Safari Agent" className="bg-secondary text-foreground" />
+                <p className="text-xs text-muted-foreground">This booking is created through the agent portal and will be recorded as an agent booking.</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>{t('booking_source')} *</Label>
+                <Select value={formData.booking_source || 'direct'} onValueChange={(v) => setFormData({ ...formData, booking_source: v, ota_name: '', ota_reference: '', agent_id: '' })}>
+                  <SelectTrigger><SelectValue placeholder={t('source')} /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="direct">{t('direct')}</SelectItem>
+                    <SelectItem value="ota">OTA Channel</SelectItem>
+                    <SelectItem value="agent">Safari Agent</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             {/* OTA Details */}
             {formData.booking_source === 'ota' && (
@@ -619,12 +650,16 @@ export default function Bookings() {
             {formData.booking_source === 'agent' && (
               <>
                 <div className="space-y-2">
-                  <Label>Safari Agent *</Label>
-                  <Input
-                    placeholder="Agent name"
-                    value={formData.agent_name || ''}
-                    onChange={(e) => setFormData({ ...formData, agent_name: e.target.value })}
-                  />
+                  <Label>Safari Agent</Label>
+                  {isAgentUser ? (
+                    <Input readOnly value={user?.full_name || ''} className="bg-secondary text-foreground" />
+                  ) : (
+                    <Input
+                      placeholder="Agent name"
+                      value={formData.agent_name || ''}
+                      onChange={(e) => setFormData({ ...formData, agent_name: e.target.value })}
+                    />
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label>Commission Amount</Label>

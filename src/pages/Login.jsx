@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { localClient } from '@/api/localClient';
-import { Eye, EyeOff, Loader2, BookOpen, Users, CreditCard, Car, Shield, Star, ArrowRight, User } from 'lucide-react';
+import { Eye, EyeOff, Loader2, BookOpen, Users, CreditCard, Car, Star, ArrowRight, User } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 import { translate } from '@/lib/translations';
 
@@ -143,11 +143,13 @@ export default function Login() {
         .lbg {
           position: fixed;
           inset: 0;
-          background-image: url('https://images.unsplash.com/photo-1549366021-9f761d450615?w=1000&q=75&auto=format');
+          background-image:
+            radial-gradient(circle at 20% 20%, rgba(34,197,94,0.24), transparent 25%),
+            radial-gradient(circle at 85% 10%, rgba(16,185,129,0.20), transparent 18%),
+            radial-gradient(circle at 75% 85%, rgba(16,185,129,0.14), transparent 18%),
+            linear-gradient(180deg, #f6fdf8 0%, #e9f5ec 48%, #eff7f1 100%);
           background-size: cover;
-          background-position: center 30%;
-          transform: scale(1.04);
-          filter: brightness(0.55) saturate(1.1);
+          filter: brightness(0.95) saturate(1.05);
           z-index: 0;
         }
 
@@ -170,16 +172,16 @@ export default function Login() {
         }
         .l-glass {
           width: 100%;
-          background: rgba(255, 255, 255, 0.82);
-          -webkit-backdrop-filter: blur(48px) saturate(180%);
-          backdrop-filter: blur(48px) saturate(180%);
+          background: rgba(255, 255, 255, 0.88);
+          backdrop-filter: blur(32px);
+          -webkit-backdrop-filter: blur(32px);
           border-radius: 28px;
-          border: 1px solid rgba(255, 255, 255, 0.55);
+          border: 1px solid rgba(255, 255, 255, 0.68);
           box-shadow:
-            0 32px 80px rgba(0, 0, 0, 0.22),
-            0 8px 24px rgba(0, 0, 0, 0.10),
-            inset 0 1px 0 rgba(255, 255, 255, 0.7);
-          padding: 40px 36px;
+            0 40px 120px rgba(20, 57, 49, 0.12),
+            0 12px 32px rgba(0, 0, 0, 0.09),
+            inset 0 1px 0 rgba(255, 255, 255, 0.72);
+          padding: 42px 38px;
           animation: login-fadeup 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
         }
 
@@ -196,16 +198,18 @@ export default function Login() {
         /* ── Segmented control ───────────────────── */
         .l-seg {
           display: flex;
-          background: rgba(120,120,128,0.14);
-          border-radius: 11px;
-          padding: 3px;
+          background: rgba(255,255,255,0.90);
+          border-radius: 14px;
+          padding: 4px;
           margin-bottom: 30px;
-          gap: 0;
+          gap: 2px;
+          border: 1px solid rgba(52,199,89,0.16);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.9);
         }
         .l-seg-btn {
           flex: 1;
-          padding: 9px 0;
-          border-radius: 9px;
+          padding: 12px 0;
+          border-radius: 11px;
           border: none;
           background: transparent;
           font-family: inherit;
@@ -213,11 +217,14 @@ export default function Login() {
           font-weight: 600;
           cursor: pointer;
           transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
-          color: rgba(30,30,30,0.55);
+          color: rgba(30,30,30,0.65);
           letter-spacing: -0.01em;
         }
         .l-seg-btn.active {
-          background: #fff;
+          background: linear-gradient(135deg, #34d399 0%, #22c55e 100%);
+          color: #ffffff;
+          box-shadow: 0 10px 20px rgba(34, 197, 94, 0.18);
+        }
           color: #1d1d1f;
           box-shadow: 0 2px 8px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.07);
         }
@@ -261,11 +268,11 @@ export default function Login() {
         /* ── Submit button ───────────────────────── */
         .l-btn {
           width: 100%;
-          padding: 15px;
-          background: ${GREEN};
-          color: #fff;
+          padding: 16px;
+          background: linear-gradient(135deg, ${GREEN} 0%, #22c55e 100%);
+          color: #ffffff;
           border: none;
-          border-radius: 14px;
+          border-radius: 16px;
           font-weight: 700;
           font-size: 15px;
           cursor: pointer;
@@ -275,13 +282,13 @@ export default function Login() {
           gap: 8px;
           font-family: inherit;
           letter-spacing: -0.01em;
-          transition: transform 0.12s, box-shadow 0.2s, background 0.2s;
-          box-shadow: 0 4px 16px ${GREEN_GLOW};
+          transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.22s ease;
+          box-shadow: 0 18px 30px ${GREEN_GLOW};
         }
         .l-btn:hover:not(:disabled) {
-          background: #2DB84D;
+          background: linear-gradient(135deg, #22c55e 0%, ${GREEN} 100%);
           transform: translateY(-1px);
-          box-shadow: 0 8px 28px ${GREEN_GLOW};
+          box-shadow: 0 22px 34px ${GREEN_GLOW};
         }
         .l-btn:active:not(:disabled) { transform: translateY(0); }
         .l-btn:disabled { opacity: 0.65; cursor: not-allowed; }

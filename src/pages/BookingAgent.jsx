@@ -3,8 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
-import { Send, MessageSquare, Plus, ExternalLink, AlertCircle, Loader2 } from 'lucide-react';
+import { Send, MessageSquare, Plus, ExternalLink, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import MessageBubble from '@/components/MessageBubble';
 

@@ -2,8 +2,7 @@ import React, { useState, useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
-import {
-  Upload, FileText, FileSpreadsheet, Sparkles, Check, X, Loader2,
+import { FileText, FileSpreadsheet, Sparkles, Check, X, Loader2,
   AlertTriangle, Plus, Trash2, FileUp, Wand2, RefreshCw, Clipboard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -69,7 +68,7 @@ export default function PackageImport() {
       return results;
     },
     onSuccess: (results) => {
-      queryClient.invalidateQueries({ queryKey: ['packages'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'packages' });
       toast({
         title: `${results.length} package${results.length === 1 ? '' : 's'} imported`,
         description: 'Review them on the Packages page.',

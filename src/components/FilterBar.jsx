@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, X, ChevronDown } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import {
   Select,
   SelectContent,

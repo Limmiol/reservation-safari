@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Upload, FileText, Trash2, Download } from 'lucide-react';
@@ -51,7 +50,7 @@ export default function DocumentUpload({ driverName, driverId }) {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['driver-documents'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'driver-documents' });
       setSelectedFile(null);
       setUploading(false);
       toast.success('Document uploaded successfully');

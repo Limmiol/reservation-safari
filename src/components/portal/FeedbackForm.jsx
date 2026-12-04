@@ -20,7 +20,7 @@ export default function FeedbackForm({ booking, client, disabled = false }) {
       return base44.entities.Feedback.create(data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portal-feedback'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'portal-feedback' });
       setSubmitted(true);
       setTimeout(() => {
         setRating(5);

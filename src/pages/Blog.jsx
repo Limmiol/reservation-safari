@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Search, Clock, Tag, BookOpen, ChevronRight, X } from 'lucide-react';
+import { Search, Clock, BookOpen, ChevronRight, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/helpers';
 import BlogPostViewer from '@/components/blog/BlogPostViewer';
 

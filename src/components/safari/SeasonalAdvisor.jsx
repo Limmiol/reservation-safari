@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Sun, Cloud, CloudRain, CloudSnow, Calendar, MapPin, Info, TrendingUp } from 'lucide-react';
+import { Sun, Cloud, CloudRain, Calendar, MapPin, Info, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,

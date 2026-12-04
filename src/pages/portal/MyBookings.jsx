@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import { formatCurrency, formatDate } from '@/lib/helpers';
 import StatusBadge from '@/components/ui/StatusBadge';
-import { MapPin, Calendar, Users, ChevronRight } from 'lucide-react';
+import { Calendar, Users, ChevronRight } from 'lucide-react';
 
 export default function MyBookings() {
   const [user, setUser] = useState(null);

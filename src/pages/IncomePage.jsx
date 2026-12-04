@@ -32,13 +32,10 @@ export default function IncomePage() {
   const [search, setSearch] = useState('');
   const qc = useQueryClient();
 
-  if (isLoadingAuth) {
-    return <div className="min-h-screen bg-background p-6 flex items-center justify-center">Loading...</div>;
-  }
-
-  const { data: income = [] } = useQuery({
+  const { data: income = [], isLoading: isLoadingIncome } = useQuery({
     queryKey: ['income'],
     queryFn: () => base44.entities.Income.list('-income_date'),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
   const saveMutation = useMutation({
@@ -49,14 +46,14 @@ export default function IncomePage() {
     },
     onSuccess: () => {
       toast.success(editing ? 'Income updated' : 'Income added');
-      qc.invalidateQueries({ queryKey: ['income'] });
+      qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'income' });
       setOpen(false); setEditing(null); setForm(empty);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Income.delete(id),
-    onSuccess: () => { toast.success('Deleted'); qc.invalidateQueries({ queryKey: ['income'] }); },
+    onSuccess: () => { toast.success('Deleted'); qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'income' }); },
   });
 
   const openEdit = (e) => { setEditing(e); setForm({ ...e, amount: String(e.amount), currency: e.currency || defaultCurrency }); setOpen(true); };
@@ -75,6 +72,10 @@ export default function IncomePage() {
   }, {});
   const total = filtered.reduce((s, e) => s + (e.amount || 0), 0);
   const incomeCurrency = Object.keys(totalsByCurrency)[0] || defaultCurrency;
+
+  if (isLoadingAuth || isLoadingIncome) {
+    return <div className="min-h-screen bg-background p-6 flex items-center justify-center">Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background p-6">

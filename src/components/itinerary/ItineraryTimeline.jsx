@@ -1,7 +1,6 @@
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Clock, MapPin, Utensils, Building2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
 export default function ItineraryTimeline({ itineraryData }) {
   const days = typeof itineraryData === 'string' 

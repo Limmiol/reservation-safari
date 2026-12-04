@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { formatCurrency, formatDate } from '@/lib/helpers';
+import { formatCurrency } from '@/lib/helpers';
 import { TrendingUp, Package, Calendar, DollarSign } from 'lucide-react';
 
 export default function MonthlyReportingSection({ bookings = [], payments = [], packages = [] }) {

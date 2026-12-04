@@ -2,10 +2,10 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatCurrency, formatDate } from '@/lib/helpers';
+import { formatDate } from '@/lib/helpers';
 import StatCard from '@/components/ui/StatCard';
 import StatusBadge from '@/components/ui/StatusBadge';
-import { CalendarDays, MapPin, Car, MessageSquare, BookOpen, CheckCircle } from 'lucide-react';
+import { CalendarDays, MapPin, Car, BookOpen, CheckCircle } from 'lucide-react';
 
 export default function GuideDashboard() {
   const { data: currentUser } = useQuery({

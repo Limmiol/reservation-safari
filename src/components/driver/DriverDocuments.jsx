@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatDate } from '@/lib/helpers';
-import { FileText, Upload, Download, Eye, Trash2, Plus, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { FileText, Download, Eye, Trash2, Plus, AlertTriangle } from 'lucide-react';
 
 export default function DriverDocuments({ driverId }) {
   const [isUploadOpen, setIsUploadOpen] = useState(false);

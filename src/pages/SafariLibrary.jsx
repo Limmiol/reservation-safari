@@ -1,8 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Mountain, MapPin, Star, Clock, DollarSign, Users, Search, Check, Plus, X,
-  TreePine, Hotel, Activity, Camera, ChevronRight, Globe, Calendar, Ruler,
-  Shield, Zap, Info, ArrowLeft, ExternalLink, Award, Layers,
+  TreePine, Hotel, Activity, ChevronRight, Globe, Calendar, Ruler, Info, Layers,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -11,8 +10,6 @@ import {
   NATIONAL_PARKS,
   ACCOMMODATIONS,
   ACTIVITIES,
-  REGIONS,
-  ACCOMMODATION_CATEGORIES,
 } from '@/lib/safariData';
 
 // ─── Utility helpers ──────────────────────────────────────────────────────────

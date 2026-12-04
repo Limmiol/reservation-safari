@@ -3,10 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Plus, Pencil, Trash2, Eye, EyeOff, Star, StarOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import StatusBadge from '@/components/ui/StatusBadge';
 import BlogPostForm from '@/components/blog/BlogPostForm';
 import BlogPostViewer from '@/components/blog/BlogPostViewer';
 
@@ -23,18 +20,18 @@ export default function BlogAdmin() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.BlogPost.delete(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['blog-posts-admin'] }),
+    onSuccess: () => qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'blog-posts-admin' }),
   });
 
   const toggleStatus = useMutation({
     mutationFn: ({ id, status, published_date }) =>
       base44.entities.BlogPost.update(id, { status, published_date }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['blog-posts-admin'] }),
+    onSuccess: () => qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'blog-posts-admin' }),
   });
 
   const toggleFeatured = useMutation({
     mutationFn: ({ id, featured }) => base44.entities.BlogPost.update(id, { featured }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['blog-posts-admin'] }),
+    onSuccess: () => qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'blog-posts-admin' }),
   });
 
   const handleEdit = (post) => { setEditing(post); setShowForm(true); };
@@ -135,7 +132,7 @@ export default function BlogAdmin() {
           </DialogHeader>
           <BlogPostForm
             post={editing}
-            onSave={() => { qc.invalidateQueries({ queryKey: ['blog-posts-admin'] }); handleClose(); }}
+            onSave={() => { qc.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'blog-posts-admin' }); handleClose(); }}
             onCancel={handleClose}
           />
         </DialogContent>

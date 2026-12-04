@@ -105,7 +105,7 @@ export default function Availability() {
     mutationFn: (id) => base44.entities.Availability.delete(id),
     onSuccess: () => {
       toast({ title: 'Deleted' });
-      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'availability' });
     },
     onError: (err) => toast({ title: 'Delete failed', description: err.message, variant: 'destructive' }),
   });
@@ -115,7 +115,7 @@ export default function Availability() {
     onSuccess: () => {
       toast({ title: 'Slot updated' });
       setEditingSlot(null);
-      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'availability' });
     },
     onError: (err) => toast({ title: 'Update failed', description: err.message, variant: 'destructive' }),
   });
@@ -140,7 +140,7 @@ export default function Availability() {
     onSuccess: () => {
       celebrate('stars');
       toast({ title: 'Dates blocked', description: 'The selected period has been blocked.' });
-      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'availability' });
       setShowBlockDialog(false);
       setDateRange({ start: null, end: null });
       setBlockStart('');
@@ -192,7 +192,7 @@ export default function Availability() {
         title: 'Availability saved!',
         description: `${days} day${days !== 1 ? 's' : ''} set to ${slotCount} slot${slotCount !== '1' ? 's' : ''} each.`,
       });
-      queryClient.invalidateQueries({ queryKey: ['availability'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'availability' });
       setShowSlotDialog(false);
       setSlotDate('');
       setSlotRangeStart('');

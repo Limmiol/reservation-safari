@@ -75,7 +75,7 @@ export default function PortalMessages() {
       setNewMessage('');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portal-messages'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'portal-messages' });
     },
   });
 
@@ -104,7 +104,7 @@ export default function PortalMessages() {
       setNewBody('');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portal-messages'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'portal-messages' });
     },
   });
 

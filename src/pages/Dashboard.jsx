@@ -1,13 +1,12 @@
 import React, { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   BookOpen, Users, CreditCard, Package, ArrowRight, TrendingUp, TrendingDown,
-  Plus, FileText, Receipt, AlertTriangle, Clock, CheckCircle2,
-  CalendarDays, BarChart2, Zap, Globe, Activity, Star, ChevronRight, ScanLine, Radar,
+  Plus, FileText, Receipt, AlertTriangle,
+  CalendarDays, BarChart2, Zap, Activity, Star, ChevronRight, ScanLine, Radar,
 } from 'lucide-react';
-import StatusBadge from '@/components/ui/StatusBadge';
 import RevenueChart from '@/components/charts/RevenueChart';
 import PackageChart from '@/components/charts/PackageChart';
 import { formatCurrency, formatDate } from '@/lib/helpers';
@@ -217,6 +216,18 @@ export default function Dashboard() {
       .map(([name, count]) => ({ name: name.length > 20 ? name.slice(0, 18) + '…' : name, count }));
   }, [bookings]);
 
+  const agentSummary = useMemo(() => {
+    const counts = {};
+    bookings.forEach(b => {
+      const agent = b.agent_name || 'No agent';
+      counts[agent] = (counts[agent] || 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([agent, count]) => ({ agent, count }));
+  }, [bookings]);
+
   // ── Booking status funnel ──
   const statusCounts = useMemo(() => {
     const s = { pending: 0, confirmed: 0, in_progress: 0, completed: 0, cancelled: 0 };
@@ -365,6 +376,29 @@ export default function Dashboard() {
           <QuickAction icon={BarChart2} label="Analytics"  to="/analytics"     color="bg-rose-100 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400" />
           <QuickAction icon={Zap}      label="Automations" to="/automations"   color="bg-yellow-100 text-yellow-600 dark:bg-yellow-900/30 dark:text-yellow-400" />
         </div>
+      </div>
+
+      <div className="bg-card rounded-2xl border border-border p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="font-semibold">Agent Booking Summary</h3>
+            <p className="text-xs text-muted-foreground mt-1">Shows bookings grouped by agent source.</p>
+          </div>
+          <Link to="/bookings" className="text-xs text-primary hover:underline">View all bookings</Link>
+        </div>
+        {agentSummary.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No agent bookings recorded yet.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {agentSummary.map((item) => (
+              <div key={item.agent} className="rounded-2xl border border-border p-4 bg-muted/50">
+                <p className="text-sm font-semibold text-foreground truncate">{item.agent}</p>
+                <p className="text-3xl font-bold mt-2 text-foreground">{item.count}</p>
+                <p className="text-xs text-muted-foreground mt-1">bookings</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* ── Main grid ── */}

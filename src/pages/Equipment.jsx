@@ -37,7 +37,7 @@ export default function Equipment() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Equipment.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['equipment'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'equipment' });
       resetForm();
       setIsOpen(false);
     },
@@ -46,7 +46,7 @@ export default function Equipment() {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Equipment.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['equipment'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'equipment' });
       resetForm();
       setIsOpen(false);
     },
@@ -54,7 +54,7 @@ export default function Equipment() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Equipment.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['equipment'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'equipment' }),
   });
 
   const handleSubmit = (e) => {

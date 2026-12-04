@@ -44,7 +44,7 @@ export default function ResourceAssignments() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.ResourceAssignment.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resource-assignments'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'resource-assignments' });
       resetForm();
       setIsOpen(false);
     },
@@ -53,7 +53,7 @@ export default function ResourceAssignments() {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.ResourceAssignment.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['resource-assignments'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'resource-assignments' });
       resetForm();
       setIsOpen(false);
     },
@@ -61,7 +61,7 @@ export default function ResourceAssignments() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.ResourceAssignment.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['resource-assignments'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'resource-assignments' }),
   });
 
   const handleSubmit = (e) => {

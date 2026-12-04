@@ -27,7 +27,8 @@ if %errorlevel% equ 0 (
     exit /b 1
 )
 
-if command -v docker >nul 2>&1 (
+where docker >nul 2>&1
+if %errorlevel% equ 0 (
     echo Checking Docker containers...
     for /f "tokens=*" %%i in ('docker ps --filter "name=safari-backend" --filter "status=running" --format "{{.ID}}"') do set backend_status=%%i
     for /f "tokens=*" %%i in ('docker ps --filter "name=safari-frontend" --filter "status=running" --format "{{.ID}}"') do set frontend_status=%%i

@@ -40,7 +40,7 @@ export default function Manifests() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Manifest.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['manifests'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'manifests' });
       setShowForm(false);
       setFormData(RESET);
       setSelectedBooking(null);

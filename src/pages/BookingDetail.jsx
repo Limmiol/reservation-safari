@@ -4,8 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft, FileText, Receipt, CreditCard, Ticket, Plane,
-  ClipboardList, Download, Eye, Send, Trash2, RefreshCw, Plus,
-  MoreHorizontal, CheckCircle, AlertCircle, AlertTriangle, QrCode, ScanLine,
+  ClipboardList, Download, Eye, Send, Trash2, RefreshCw, Plus, CheckCircle, AlertTriangle, QrCode, ScanLine,
 } from 'lucide-react';
 import AdvancedItineraryEditor from '@/components/AdvancedItineraryEditor';
 import { downloadQuotePDF } from '@/lib/generateQuotePDF';

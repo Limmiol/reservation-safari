@@ -2,11 +2,10 @@ import React from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
-  Printer, X, MapPin, Calendar, User, Mail, Phone, Globe,
-  CheckCircle, XCircle, Clock, Hash, FileText, CreditCard,
-  Utensils, Hotel, ChevronRight, Minus, Plus, AlertCircle
+  Printer, X, MapPin, Calendar, Mail, Phone, Globe,
+  CheckCircle, XCircle, FileText, CreditCard,
+  Utensils, Hotel
 } from 'lucide-react';
-import DocumentHeader from './DocumentHeader';
 import { getSiteConfig } from '@/lib/siteConfig';
 import { formatDate, formatCurrency as formatCurrencyBase } from '@/lib/helpers';
 

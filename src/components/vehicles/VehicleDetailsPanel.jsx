@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StatusBadge from '@/components/ui/StatusBadge';
-import { AlertTriangle, Plus, Trash2, Pencil, Calendar, DollarSign, Activity, TrendingUp, MapPin, Users, Clock, BarChart3, Upload, FileText } from 'lucide-react';
+import { AlertTriangle, Plus, Trash2, Pencil, DollarSign, Activity, TrendingUp, MapPin, Users, Clock, BarChart3, Upload, FileText } from 'lucide-react';
 import CurrencySelect, { CURRENCY_SYMBOLS } from '@/components/ui/CurrencySelect';
 import { toast } from 'sonner';
 
@@ -44,10 +44,6 @@ export default function VehicleDetailsPanel({ vehicle }) {
   const [vehicleFormData, setVehicleFormData] = useState({});
   const queryClient = useQueryClient();
 
-  if (isLoadingAuth) {
-    return <div className="p-6 flex items-center justify-center">Loading...</div>;
-  }
-
   // Initialize vehicle form data when vehicle changes
   useEffect(() => {
     setVehicleFormData({
@@ -68,7 +64,7 @@ export default function VehicleDetailsPanel({ vehicle }) {
   const updateVehicleMutation = useMutation({
     mutationFn: (data) => base44.entities.Vehicle.update(vehicle.id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicles' });
       setEditingVehicle(false);
       toast.success('Vehicle updated successfully');
     },
@@ -81,24 +77,28 @@ export default function VehicleDetailsPanel({ vehicle }) {
   const { data: expenses = [] } = useQuery({
     queryKey: ['vehicle-expenses', vehicle.id],
     queryFn: () => base44.entities.VehicleExpense.filter({ vehicle_id: vehicle.id }, '-expense_date'),
+    enabled: !isLoadingAuth && Boolean(user) && Boolean(vehicle?.id),
   });
 
   // Get all bookings for this vehicle
   const { data: vehicleBookings = [] } = useQuery({
     queryKey: ['vehicle-bookings', vehicle.id],
     queryFn: () => base44.entities.Booking.filter({ vehicle_id: vehicle.id }, '-start_date'),
+    enabled: !isLoadingAuth && Boolean(user) && Boolean(vehicle?.id),
   });
 
   // Get resource assignments for this vehicle
   const { data: vehicleAssignments = [] } = useQuery({
     queryKey: ['vehicle-assignments', vehicle.id],
     queryFn: () => base44.entities.ResourceAssignment.filter({ vehicle_id: vehicle.id }, '-start_date'),
+    enabled: !isLoadingAuth && Boolean(user) && Boolean(vehicle?.id),
   });
 
   // Get all drivers
   const { data: allDrivers = [] } = useQuery({
     queryKey: ['drivers'],
     queryFn: () => base44.entities.Driver.list(),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
   // Find current driver assignment
@@ -123,12 +123,14 @@ export default function VehicleDetailsPanel({ vehicle }) {
   const { data: packages = [] } = useQuery({
     queryKey: ['packages'],
     queryFn: () => base44.entities.Package.list(),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
   // Get all clients for reference
   const { data: clients = [] } = useQuery({
     queryKey: ['clients'],
     queryFn: () => base44.entities.Client.list(),
+    enabled: !isLoadingAuth && Boolean(user),
   });
 
   const saveMutation = useMutation({
@@ -172,11 +174,11 @@ export default function VehicleDetailsPanel({ vehicle }) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses', vehicle.id] });
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses-all'] });
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses', 'financial-statements'] });
-      queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      queryClient.invalidateQueries({ queryKey: ['expenses', 'financial-statements'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses-all' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
       setShowForm(false);
       setEditingId(null);
       setFormData({ ...EMPTY_FORM, currency: defaultCurrency });
@@ -192,13 +194,17 @@ export default function VehicleDetailsPanel({ vehicle }) {
       }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses', vehicle.id] });
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses-all'] });
-      queryClient.invalidateQueries({ queryKey: ['vehicle-expenses', 'financial-statements'] });
-      queryClient.invalidateQueries({ queryKey: ['expenses'] });
-      queryClient.invalidateQueries({ queryKey: ['expenses', 'financial-statements'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses-all' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'vehicle-expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'expenses' });
     },
   });
+
+  if (isLoadingAuth) {
+    return <div className="p-6 flex items-center justify-center">Loading...</div>;
+  }
 
   const openNew = () => { setEditingId(null); setFormData({ ...EMPTY_FORM, currency: defaultCurrency }); setShowForm(true); };
   const openEdit = (exp) => {

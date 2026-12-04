@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/use-toast';
 import { formatDate } from '@/lib/helpers';
 import {
@@ -174,7 +172,7 @@ export default function Automations() {
   const saveMutation = useMutation({
     mutationFn: (patch) => apiFetch('/api/automations/config', { method: 'POST', body: patch }),
     onSuccess : () => {
-      queryClient.invalidateQueries({ queryKey: ['automation-config'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'automation-config' });
       toast({ title: 'Settings saved' });
     },
     onError: () => toast({ title: 'Save failed', variant: 'destructive' }),
@@ -190,8 +188,8 @@ export default function Automations() {
       const res = await apiFetch('/api/automations/run-check', { method: 'POST', body: { check } });
       if (res.error) throw new Error(res.error);
       toast({ title: `✅ ${label} completed`, description: res.actioned !== undefined ? `${res.actioned} items actioned` : `${res.sent ?? 0} emails sent` });
-      queryClient.invalidateQueries({ queryKey: ['automation-logs'] });
-      queryClient.invalidateQueries({ queryKey: ['automation-stats'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'automation-logs' });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'automation-stats' });
     } catch (err) {
       toast({ title: 'Run failed', description: err.message, variant: 'destructive' });
     } finally {

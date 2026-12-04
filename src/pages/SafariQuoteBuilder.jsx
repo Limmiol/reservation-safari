@@ -1,9 +1,9 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  Sparkles, Mountain, Hotel, Activity, User, DollarSign, Save, Plus, X,
+  Sparkles, Mountain, Hotel, Activity, Save, Plus,
   Calendar, Users, MapPin, ArrowRight, ArrowLeft, Check, FileText,
-  TrendingUp, Layers, Trash2, Percent,
+  TrendingUp, Trash2, Percent,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,6 @@ import { useToast } from '@/components/ui/use-toast';
 import { base44 } from '@/api/base44Client';
 import AccommodationPicker from '@/components/safari/AccommodationPicker';
 import ActivityPicker from '@/components/safari/ActivityPicker';
-import ParkFeeCalculator from '@/components/safari/ParkFeeCalculator';
 import {
   NATIONAL_PARKS,
   calculateParkFees,

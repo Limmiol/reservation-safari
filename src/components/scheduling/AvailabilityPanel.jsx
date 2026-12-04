@@ -2,7 +2,6 @@ import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, CheckCircle2, Clock, Users, Truck, Wrench } from 'lucide-react';
-import { format } from 'date-fns';
 
 export default function AvailabilityPanel({ booking, vehicles, drivers, equipment, assignments }) {
   const isConflict = (start, end, itemStart, itemEnd) => {

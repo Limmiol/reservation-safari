@@ -80,7 +80,7 @@ export default function Users() {
       toast({ title: 'Invitation sent!', description: `${inviteForm.email} has been invited as ${inviteForm.role}.` });
       setInviteForm({ email: '', role: 'agent', full_name: '' });
       setInviteOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'users' });
     },
     onError: (err) => toast({ title: 'Invite failed', description: err.message, variant: 'destructive' }),
   });
@@ -95,7 +95,7 @@ export default function Users() {
       toast({ title: 'User created!', description: `${createForm.email} has been created as ${createForm.role}.` });
       setCreateForm({ email: '', password: '', role: 'user', full_name: '' });
       setCreateOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'users' });
     },
     onError: (err) => toast({ title: 'Create failed', description: err.message, variant: 'destructive' }),
   });
@@ -106,7 +106,7 @@ export default function Users() {
       toast({ title: 'Role updated' });
       setEditOpen(false);
       setEditingUser(null);
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'users' });
     },
     onError: (err) => toast({ title: 'Update failed', description: err.message, variant: 'destructive' }),
   });
@@ -115,7 +115,7 @@ export default function Users() {
     mutationFn: (id) => base44.entities.User.delete(id),
     onSuccess: () => {
       toast({ title: 'User removed' });
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'users' });
     },
     onError: (err) => toast({ title: 'Delete failed', description: err.message, variant: 'destructive' }),
   });

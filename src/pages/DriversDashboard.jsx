@@ -10,14 +10,10 @@ import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import DriverScheduler from '@/components/driver/DriverScheduler';
-import DriverDocuments from '@/components/driver/DriverDocuments';
-import DriverPerformanceCard from '@/components/driver/DriverPerformanceCard';
 import StatusBadge from '@/components/ui/StatusBadge';
-import { Plus, Trash2, Pencil, Search, Filter, Phone, Mail, Calendar, Award, Languages, Car, Star, TrendingUp, AlertTriangle, CheckCircle, Clock, MapPin, FileText, Camera } from 'lucide-react';
+import { Plus, Trash2, Pencil, Search, Phone, Mail, Award, Languages, Car, Star, TrendingUp, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { formatDate } from '@/lib/helpers';
 
 export default function DriversDashboard() {
@@ -72,7 +68,7 @@ export default function DriversDashboard() {
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Driver.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['drivers'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'drivers' });
       resetForm();
       setIsOpen(false);
     },
@@ -81,7 +77,7 @@ export default function DriversDashboard() {
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Driver.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['drivers'] });
+      queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'drivers' });
       resetForm();
       setIsOpen(false);
     },
@@ -89,7 +85,7 @@ export default function DriversDashboard() {
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Driver.delete(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['drivers'] }),
+    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] === 'drivers' }),
   });
 
   const handleSubmit = (e) => {
